@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "scripts": { "build": "sh build-web.sh", "test": "node tests/test-engine.mjs && node tests/t-net.mjs" },
-  "devDependencies": { "chess.js": "1.4.0", "peerjs": "1.5.4", "three": "0.170.0" }
+  "devDependencies": { "chess.js": "1.4.0", "three": "0.170.0" }
 }

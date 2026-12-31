@@ -1,6 +1,6 @@
 // 기물별 공격에 쓰는 특수효과: 번개, 마법 구체, 균열과 돌기둥, 불기둥, 검광
 import * as THREE from 'three';
-import { time, makeFlames, envMaterial } from './world.js';
+import { time, makeFlames, envMaterial } from './world.js?v=a5f5ddd9';
 const R = Math.random, V3 = THREE.Vector3, UP = new V3(0, 1, 0);
 const glow = (c, extra = {}) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, ...extra });
 const shader = (N, frag, u = {}) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uN: { value: N }, uT: time, k: { value: 0 }, a: { value: 1 }, ...u }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D uN; uniform float uT,k,a; varying vec2 vU;' + frag });

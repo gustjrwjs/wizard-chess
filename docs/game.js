@@ -5,11 +5,11 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { sculpt, TYPES } from './sculpt.js';
-import { time, noiseTex, pieceMaterial, envMaterial, makeWorld, Particles } from './world.js';
-import * as snd from './sound.js';
-import { FX } from './fx.js';
-import { Net, encode, decode, cleanCode } from './net.js';
+import { sculpt, TYPES } from './sculpt.js?v=a5f5ddd9';
+import { time, noiseTex, pieceMaterial, envMaterial, makeWorld, Particles } from './world.js?v=a5f5ddd9';
+import * as snd from './sound.js?v=a5f5ddd9';
+import { FX } from './fx.js?v=a5f5ddd9';
+import { Net, encode, decode, cleanCode } from './net.js?v=a5f5ddd9';
 const { Chess, think, from, to, promo, spec, sq, uci } = self.WizardEngine;
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, R = Math.random, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), V3 = THREE.Vector3;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('wizchess.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('wizchess.' + k, JSON.stringify(v)); } catch { } } };
@@ -269,7 +269,7 @@ async function boot() {
   const netSay = t => { $('netMsg').textContent = t; $('netline').textContent = t; };
   function netTick() { // 상대 상태를 읽어 내 판에 반영. 움직이는 중이면 다음 차례에 처리
     const r = net.rec; if (!r || opt.foe !== 'net' || !$('waitCode').textContent) return; const role = net.role;
-    if (role === 'wait') { $('waitText').textContent = Date.now() - net.since > 9000 ? '이 코드의 방장이 아직 접속해 있지 않습니다. 코드를 확인하거나 잠시 기다려 주십시오.' : '방장을 찾는 중입니다.'; return; }
+    if (role === 'wait') { $('waitText').textContent = Date.now() - net.since > 9000 ? '방장을 찾지 못했습니다. 숫자가 맞는지 확인하고, 방장에게 게임 화면을 켜 둔 채 기다려 달라고 하십시오. 방장이 돌아오면 자동으로 들어갑니다.' : '방장을 찾는 중입니다.'; if (WEB) $('waitText').textContent += ` (${window.wizRoom.via()})`; return; }
     if (role === 'host' && !r.opp) { $('waitText').textContent = '친구가 들어오면 바로 시작합니다.'; return; }
     const f = role === 'watch' ? net.peer(true) || net.peer(false) : net.foe, by = f?.by; if (f) foeSeen = Date.now(); if (by && by !== foeBy) { foeBy = by; net.name(by).then(n => { foeName = n; netTick(); }); }
     const nm = foeName || '상대'; $('netline').textContent = `방 ${r.code}, ` + (role === 'watch' ? '관전 중' : !net.live ? '내 연결이 끊겼습니다. 다시 잇는 중' : f ? `${nm} 접속 중` : Date.now() - foeSeen > 2500 ? `${nm} 연결 끊김, 돌아오길 기다리는 중` : `${nm}`);
@@ -287,7 +287,7 @@ async function boot() {
   async function enter(f, host) { // 누르자마자 창을 띄우고, 실패하면 이유를 그 자리에 보여줌
     snd.start(); lastTry = () => enter(f, host); const my = ++tries; opt.foe = 'net'; netG = -1; foeBy = null; foeName = ''; seg(); netSay(''); $('wait').hidden = false; $('waitCode').textContent = ''; $('waitTitle').textContent = host ? '방을 만드는 중' : '방에 들어가는 중'; $('waitText').textContent = '서버에 연결하고 있습니다. 최대 20초쯤 걸릴 수 있습니다.'; for (const i of ['copyLink', 'copyCode', 'retry']) $(i).hidden = true;
     try { await f(); if (my !== tries) return; $('waitCode').textContent = net.rec.code; $('waitTitle').textContent = net.rec.host ? '방을 만들었습니다' : '방에 들어가는 중'; $('copyLink').hidden = $('copyCode').hidden = !net.rec.host; netTick(); }
-    catch (e) { if (my !== tries || e?.code === 'cancelled') return; const c = e?.code || 'unknown'; $('waitTitle').textContent = '온라인에 연결하지 못했습니다'; $('waitText').textContent = WEB ? `${WHY[c] || '연결 서버에 닿지 못했습니다.'} 인터넷 상태를 확인하고 다시 시도해 주십시오. (오류: ${c})` : `${WHY[c] || '지금 접속한 방식으로는 온라인 방을 쓸 수 없습니다.'} 공개 링크로 들어오면 온라인 방이 연결되지 않습니다. Claude에 로그인한 뒤, 게임 주인에게 이메일로 초대받은 계정으로 열어 주십시오. (오류: ${c})`; $('retry').hidden = false; }
+    catch (e) { if (my !== tries || e?.code === 'cancelled') return; const c = e?.code || 'unknown'; $('waitTitle').textContent = '온라인에 연결하지 못했습니다'; $('waitText').textContent = WEB ? `${WHY[c] || '연결 서버에 닿지 못했습니다.'} 회사나 학교 와이파이라면 막혔을 수 있으니 휴대폰 데이터로 바꿔 다시 시도해 주십시오. (오류: ${c})` : `${WHY[c] || '지금 접속한 방식으로는 온라인 방을 쓸 수 없습니다.'} 공개 링크로 들어오면 온라인 방이 연결되지 않습니다. Claude에 로그인한 뒤, 게임 주인에게 이메일로 초대받은 계정으로 열어 주십시오. (오류: ${c})`; $('retry').hidden = false; }
   }
   $('retry').onclick = () => { if (net.lobby) lastTry?.(); else location.reload(); };
   $('mkRoom').onclick = () => enter(() => net.create(opt.side === 'r' ? (R() < .5 ? 'w' : 'b') : opt.side), true); $('goRoom').onclick = () => { const c = cleanCode($('code').value); if (c.length !== 6) { netSay('방 코드는 숫자 6자리입니다.'); return; } enter(() => net.join(c)); }; $('code').onkeydown = e => { if (e.key === 'Enter') $('goRoom').click(); };

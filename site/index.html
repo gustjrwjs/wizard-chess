@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마법사의 체스</title>
+<meta name="claude:search" content="3D 마법사 체스 게임입니다. 용암이 끓는 지하 고딕 전당에서 돌로 깎은 기사들을 움직이고, 기물을 잡으면 석상이 무기를 휘둘러 상대를 산산조각 냅니다. 컴퓨터 세 단계 난이도, 한 화면에서 둘이서, 또는 온라인 방을 만들어 코드로 초대한 친구와 둘 수 있습니다. Wizard chess, battle chess, 3D chess with smashing statues.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&family=Cinzel:wght@700&display=swap">
+<style>
+:root{--bg:#120604;--ink:#f7e6cf;--dim:#d0ab8b;--fire:#ff7a2a;--deep:#1d0c07e0;--line:#8a4a2a88}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;opacity:0}.ready #view{opacity:1}
+h1,h2{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:var(--ink);background:#3a1a0fcc;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation;transition:background .15s}
+button:hover{background:#5c2814}button:focus-visible{outline:2px solid #ffc37a;outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.main{background:linear-gradient(#ff8b35,#d9480f);color:#1d0800;border-color:#ffb066;font-size:19px;min-height:54px;font-weight:700}.main:hover{background:linear-gradient(#ffa255,#ec5a1c)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 110%,#7a2408,#120604 62%);transition:opacity .9s;z-index:9}#load h1{font-size:clamp(38px,9vw,64px)}
+#track{width:min(320px,76vw);height:6px;background:#3a1a0f;border-radius:3px;overflow:hidden}#bar{height:100%;width:3%;background:var(--fire);transition:width .3s}.ready #load{opacity:0;pointer-events:none}
+#menu{position:fixed;left:clamp(16px,6vw,90px);top:50%;transform:translateY(-50%);width:min(380px,calc(100% - 32px));display:none;gap:16px;text-shadow:0 2px 14px #000}
+#menu::before{content:"";position:absolute;inset:-60vh -60vw -60vh -40vw;z-index:-1;background:radial-gradient(closest-side at 46% 50%,#0d0402f0,#0d0402a6 50%,#0d040200);pointer-events:none}h1,h2{word-break:keep-all}#menu h1{font-size:clamp(40px,5vw,58px)}#menu p{margin:0;color:var(--ink)}
+[data-mode=menu].ready #menu{display:grid}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;color:var(--dim)}.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px 6px}
+[aria-pressed=true]{background:#a8400f;border-color:#ffa25e;color:#fff}#aiOnly{display:grid;gap:16px}.go{display:grid;gap:8px}
+#hud{display:none}[data-mode=play] #hud{display:block}
+#top{position:fixed;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:12px 16px;pointer-events:none}#top>*{pointer-events:auto}#top button{background:var(--deep);padding:8px 12px}
+#turn{margin-right:auto;font:400 clamp(22px,3vw,30px)/44px "Song Myung",serif;text-shadow:0 2px 10px #000;pointer-events:none!important}#turn::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.45em;border:2px solid #e9b98a;background:#efe3cd;transform:rotate(45deg) translateY(-1px)}#turn[data-c="1"]::before{background:#1b1512}#turn.chk{color:#ff8d6b}
+.sheet{position:fixed;background:var(--deep);border:1px solid var(--line);border-radius:6px;padding:14px}
+#log{right:16px;top:70px;width:230px}#log h2,#set h2{font-size:20px;margin-bottom:8px}#moves{list-style:none;margin:0;padding:0;max-height:min(46vh,420px);overflow-y:auto;font-variant-numeric:tabular-nums}#moves li{display:grid;grid-template-columns:34px 1fr 1fr;padding:3px 0}#moves b{color:var(--dim);font-weight:400}#moves .none{display:block;color:var(--dim)}
+#set{left:16px;top:92px;display:grid;gap:8px;width:230px;z-index:2}
+#low{position:fixed;inset:auto 0 0;padding:0 16px 14px;display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none;text-shadow:0 1px 6px #000}#low p{margin:0;font-size:14px;color:var(--dim)}#low span{display:block;font:22px/1.1 "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",sans-serif;letter-spacing:-1px;overflow-wrap:anywhere}#g0{color:#f3e7d0}#g1{color:#1a120e;-webkit-text-stroke:.7px #ffb27a;text-shadow:none}#low div:last-child{text-align:right}
+#msg{position:fixed;left:16px;right:16px;bottom:70px;margin:0;text-align:center;font:clamp(18px,2.4vw,24px)/1.3 "Song Myung",serif;text-shadow:0 2px 12px #000,0 0 3px #000;pointer-events:none}
+#netBox{display:grid;gap:10px}#netMsg:empty{display:none}input{font:inherit;color:var(--ink);background:#120604cc;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 12px;flex:1.4;width:0}input::placeholder{color:var(--dim)}input:focus-visible{outline:2px solid #ffc37a}#netline{position:fixed;left:16px;top:62px;margin:0;font-size:15px;color:var(--dim);text-shadow:0 1px 6px #000,0 0 3px #000}#wait{left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100% - 32px));padding:24px;text-align:center;background:#1d0c07f5;z-index:4}#wait strong{display:block;font:700 52px/1.3 Cinzel,Georgia,serif;letter-spacing:.12em;color:#ffb872}#wait p{margin:0 0 16px}
+#promo,#end{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100% - 32px));padding:24px;text-align:center;background:#1d0c07f2;z-index:3}#promo h2,#end h2{font-size:32px;margin-bottom:14px}#promoRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#promoRow button{padding:10px 2px}#promoRow i{display:block;font:34px/1.2 "Segoe UI Symbol","Noto Sans Symbols 2",sans-serif}#end{top:auto;bottom:24px;transform:translateX(-50%)}#end p{margin:0 0 16px}#end div{display:flex;gap:8px}#end div button{flex:1;padding:8px}
+#live{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){#top{padding:10px;gap:5px}#turn{width:100%;line-height:32px}#top button{flex:1 1 auto;padding:8px 4px;font-size:14px;white-space:nowrap}#menu{top:auto;bottom:20px;transform:none;left:16px;gap:12px}#netline{top:98px;left:10px}#log{top:124px;right:10px;width:210px}#set{top:124px;left:10px}#moves{max-height:30vh}}
+@media(max-height:560px){#menu{gap:8px}#menu h1{font-size:34px}#menu p{display:none}#aiOnly{gap:8px;grid-template-columns:1fr 1fr}legend{margin-bottom:2px}}
+</style>
+</head>
+<body data-mode="menu">
+<canvas id="view" tabindex="0" aria-label="3D 체스판. 방향키로 칸을 고르고 Enter로 선택합니다."></canvas>
+<div id="load"><h1>마법사의 체스</h1><div id="track"><div id="bar"></div></div><div id="loadText" role="status">전당으로 내려가는 중</div></div>
+<main id="menu">
+  <h1>마법사의 체스</h1>
+  <p>잡힌 기물은 그 자리에서 부서집니다.</p>
+  <fieldset><legend>상대</legend><div class="seg"><button data-k="foe" data-v="ai">컴퓨터</button><button data-k="foe" data-v="two">둘이서</button><button data-k="foe" data-v="net">온라인</button></div></fieldset>
+  <div id="aiOnly">
+    <fieldset><legend>내 진영</legend><div class="seg"><button data-k="side" data-v="w">백</button><button data-k="side" data-v="b">흑</button><button data-k="side" data-v="r">무작위</button></div></fieldset>
+    <fieldset id="lvBox"><legend>난이도</legend><div class="seg"><button data-k="level" data-v="0">견습생</button><button data-k="level" data-v="1">마법사</button><button data-k="level" data-v="2">대마법사</button></div></fieldset>
+  </div>
+  <fieldset id="flipRow" hidden><legend>차례마다 판 돌리기</legend><div class="seg"><button data-k="flip" data-v="true">돌리기</button><button data-k="flip" data-v="false">고정</button></div></fieldset>
+  <div id="netBox" hidden><button class="main" id="mkRoom">방 만들기</button><div class="seg"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="숫자 6자리 코드" aria-label="방 코드" autocomplete="off" spellcheck="false"><button id="goRoom">들어가기</button></div><p id="netMsg" role="status"></p></div>
+  <div class="go"><button class="main" id="start">대국 시작</button><button id="resume" hidden>이어하기</button></div>
+</main>
+<div id="hud">
+  <div id="top"><div id="turn" role="status">당신의 차례</div><button id="undo">무르기</button><button id="resign" hidden>기권</button><button id="cam">위에서 보기</button><button id="logBtn" aria-expanded="false">기보</button><button id="setBtn" aria-expanded="false">설정</button><button id="menuBtn">메뉴</button></div>
+  <section id="log" class="sheet" hidden><h2>기보</h2><ol id="moves"></ol></section>
+  <section id="set" class="sheet" hidden><h2>설정</h2><button id="duel">결투 시점 켜짐</button><button id="mute">소리 켜짐</button><button id="hq">화질 높음</button></section>
+  <p id="netline" hidden></p>
+  <p id="msg" aria-live="polite"></p>
+  <div id="low"><div id="gl0" hidden><p>부서진 백</p><span id="g0"></span></div><div id="gl1" hidden><p>부서진 흑</p><span id="g1"></span></div></div>
+  <section id="promo" class="sheet" role="dialog" aria-label="승격" hidden><h2>폰을 무엇으로 바꿀까요?</h2><div id="promoRow"></div></section>
+  <section id="end" class="sheet" role="dialog" aria-label="대국 결과" hidden><h2 id="endTitle"></h2><p id="endText"></p><div><button class="main" id="again">다시 두기</button><button id="look">판 보기</button><button id="toMenu">메뉴로</button></div></section>
+</div>
+<section id="wait" class="sheet" role="dialog" aria-label="방 대기" hidden><h2 id="waitTitle"></h2><strong id="waitCode"></strong><p id="waitText"></p><div class="go"><button class="main" id="copyCode">방 코드 복사</button><button id="copyLink">초대 링크 복사</button><button class="main" id="retry" hidden>다시 시도</button><button id="leaveRoom">나가기</button></div></section>
+<div id="live" aria-live="polite"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="engine.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
